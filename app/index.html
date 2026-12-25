@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Camping shop</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      data-site-key="{{SITE_KEY}}" defer></script>
+    <style>
+      body { margin: 0; background: var(--aic-ground, #f6f7f9); color: var(--aic-ink, #0b0d12); font-family: system-ui, sans-serif; }
+      main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+      h1 { margin: 0 0 8px; }
+      p { margin: 0; color: var(--aic-muted, #5e636d); line-height: 1.5; }
+      #products { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 24px 0; padding: 0; list-style: none; }
+      #products li { padding: 16px; border: 1px solid var(--aic-border, #e6e8ec); border-radius: 12px; }
+      #products h2 { margin: 0 0 4px; font-size: 17px; }
+      #products strong { display: block; margin-top: 10px; }
+      aiconnect-chat { --aic-inline-height: 560px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Camping shop</h1>
+      <p>Ask the assistant what to pack. It reads this shop's products and answers on your own AI account.</p>
+      <ul id="products"></ul>
+      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Camping assistant"
+        system="You help visitors of a camping shop choose gear. Search the products before each recommendation, name the price, and say when a product is sold out. Never invent a product. Answer in the visitor's language."
+        suggestions='["What do I need for a cold night?", "A tent for two under $200"]'
+        tool-labels='{"search_products": "Searching the shop", "get_product": "Reading the product"}'></aiconnect-chat>
+    </main>
+    <script>
+      // The same data the chat's tools read, from the plain JSON API.
+      fetch('/api/products').then((response) => response.json()).then((products) => {
+        document.getElementById('products').append(...products.map((product) => {
+          const item = document.createElement('li');
+          const add = (tag, text) => {
+            const element = document.createElement(tag);
+            element.textContent = text;
+            item.append(element);
+          };
+          add('h2', product.name);
+          add('p', product.description);
+          add('strong', `$${product.price_usd.toFixed(2)}${product.in_stock ? '' : ' (sold out)'}`);
+          return item;
+        }));
+      });
+    </script>
+  </body>
+</html>
